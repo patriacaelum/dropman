@@ -1,0 +1,11 @@
+Website = ""
+
+[Details]
+  Icon = ""
+  Name = "dropman"
+  ID = "com.dropman.app"
+  Version = "0.1.0"
+  Build = 1
+
+[Migrations]
+  fyneDo = true
