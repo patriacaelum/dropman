@@ -153,6 +153,10 @@ write_caddy() {
   auto_https off
 }
 
+:80 {
+  redir https://{host}{uri} permanent
+}
+
 :443 {
   tls $MOUNT_POINT/caddy/cert.pem $MOUNT_POINT/caddy/key.pem
   log {
@@ -227,6 +231,7 @@ lock_firewall() {
   apt-get update
   apt-get install -y ufw
   ufw allow OpenSSH
+  ufw allow 80/tcp
   ufw allow 443/tcp
   ufw --force enable
 }

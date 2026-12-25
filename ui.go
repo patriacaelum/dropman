@@ -237,7 +237,9 @@ func (u *uiApp) onOpenWeb() {
 
 func (u *uiApp) onSettings() {
 	token := widget.NewPasswordEntry()
-	token.SetPlaceHolder("leave blank to keep saved token")
+	if u.cfg.APIToken != "" {
+		token.SetText(u.cfg.APIToken)
+	}
 	region := widget.NewSelect([]string{}, nil)
 	if u.cfg.Region != "" {
 		region.Options = []string{u.cfg.Region}
@@ -258,7 +260,9 @@ func (u *uiApp) onSettings() {
 	email := widget.NewEntry()
 	email.SetText(u.cfg.AdminEmail)
 	pass := widget.NewPasswordEntry()
-	pass.SetPlaceHolder("leave blank to keep saved password")
+	if u.cfg.AdminPassword != "" {
+		pass.SetText(u.cfg.AdminPassword)
+	}
 	idle := widget.NewEntry()
 	idle.SetText(fmt.Sprintf("%d", u.cfg.IdleMinutes))
 	userData := widget.NewMultiLineEntry()
@@ -314,9 +318,7 @@ func (u *uiApp) onSettings() {
 			return
 		}
 		next := u.cfg
-		if strings.TrimSpace(token.Text) != "" {
-			next.APIToken = strings.TrimSpace(token.Text)
-		}
+		next.APIToken = strings.TrimSpace(token.Text)
 		next.Region = strings.TrimSpace(region.Selected)
 		next.DropletName = strings.TrimSpace(name.Text)
 		next.Size = strings.TrimSpace(size.Text)
@@ -324,9 +326,7 @@ func (u *uiApp) onSettings() {
 		next.SSHFingerprint = strings.TrimSpace(ssh.Text)
 		next.VolumeID = strings.TrimSpace(volID.Text)
 		next.AdminEmail = strings.TrimSpace(email.Text)
-		if strings.TrimSpace(pass.Text) != "" {
-			next.AdminPassword = pass.Text
-		}
+		next.AdminPassword = pass.Text
 		next.UserDataTemplate = userData.Text
 		if _, err := fmt.Sscanf(strings.TrimSpace(volSize.Text), "%d", &next.VolumeSizeGB); err != nil {
 			dialog.ShowError(fmt.Errorf("volume size must be a number"), u.win)
