@@ -78,7 +78,7 @@ The main window shows the size hourly rate and session cost from droplet `create
 
 ## Build
 
-Requires Go, a C compiler, and CGO. Fyne does not build with `CGO_ENABLED=0`. Outputs go to `dist/linux/dropman`, `dist/windows/dropman.exe`, and `dist/macos/`.
+Requires Go, a C compiler, and CGO. Fyne does not build with `CGO_ENABLED=0`. Outputs go to `dist/linux/dropman`, `dist/windows/dropman.exe`, and `dist/macos/*.app`. Windows builds use `-ldflags "-H windowsgui"` so the exe opens without a console. macOS builds are `.app` bundles so Finder does not open Terminal.
 
 ### Windows
 
@@ -87,7 +87,7 @@ Windows native: install [Go](https://go.dev/dl/) and a GCC toolchain such as [Wi
 
 ```powershell
 $env:CGO_ENABLED = "1"
-go build -o dropman.exe
+go build -ldflags "-H windowsgui" -o dropman.exe
 ```
 
 #### WSL
@@ -113,3 +113,5 @@ Install Go, `gcc`, and the Fyne OS packages for your distro (`libgl1-mesa-dev`, 
 ```bash
 make linux
 ```
+
+Publishing a GitHub Release builds and attaches `dropman-linux-amd64` and `dropman-windows-amd64.exe`.

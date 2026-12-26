@@ -1,0 +1,48 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  binaries:
+    name: Linux and Windows binaries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Install Fyne and MinGW build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            gcc \
+            pkg-config \
+            libgl1-mesa-dev \
+            xorg-dev \
+            libxxf86vm-dev \
+            gcc-mingw-w64-x86-64
+
+      - name: Build Linux and Windows
+        run: |
+          make linux
+          make windows
+          cp dist/linux/dropman dropman-linux-amd64
+          cp dist/windows/dropman.exe dropman-windows-amd64.exe
+          chmod +x dropman-linux-amd64
+
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" \
+            dropman-linux-amd64 \
+            dropman-windows-amd64.exe \
+            --clobber
