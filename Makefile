@@ -37,7 +37,7 @@ linux:
 		exit 1; \
 	fi
 	@mkdir -p $(DIST)/linux
-	CGO_ENABLED=1 GOOS=linux GOARCH=$(ARCH) CC=gcc $(GO) build $(GOFLAGS) -ldflags "$(GUI_LDFLAGS)" -o $(DIST)/linux/$(APP) .
+	CGO_ENABLED=1 GOOS=linux GOARCH=$(ARCH) CC=gcc $(GO) build $(GOFLAGS) -o $(DIST)/linux/$(APP) .
 	@echo "built $(DIST)/linux/$(APP)"
 
 windows:
@@ -82,7 +82,7 @@ macos:
 		bundle="$(DIST)/macos/$(APP)-amd64.app"; \
 		mkdir -p "$$bundle/Contents/MacOS"; \
 		CGO_ENABLED=1 GOOS=darwin GOARCH=amd64 CC=$(DARWIN_AMD64_CC) \
-			$(GO) build $(GOFLAGS) -ldflags "$(GUI_LDFLAGS)" -o "$$bundle/Contents/MacOS/$(APP)" .; \
+			$(GO) build $(GOFLAGS) -o "$$bundle/Contents/MacOS/$(APP)" .; \
 		$(MAKE) write-plist BUNDLE="$$bundle"; \
 	fi
 	@if [ -n "$(DARWIN_ARM64_CC)" ]; then \
@@ -90,7 +90,7 @@ macos:
 		bundle="$(DIST)/macos/$(APP)-arm64.app"; \
 		mkdir -p "$$bundle/Contents/MacOS"; \
 		CGO_ENABLED=1 GOOS=darwin GOARCH=arm64 CC=$(DARWIN_ARM64_CC) \
-			$(GO) build $(GOFLAGS) -ldflags "$(GUI_LDFLAGS)" -o "$$bundle/Contents/MacOS/$(APP)" .; \
+			$(GO) build $(GOFLAGS) -o "$$bundle/Contents/MacOS/$(APP)" .; \
 		$(MAKE) write-plist BUNDLE="$$bundle"; \
 	fi
 	@echo "built macOS app bundles in $(DIST)/macos/"
