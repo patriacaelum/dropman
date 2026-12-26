@@ -32,15 +32,28 @@ jobs:
             libxxf86vm-dev \
             libwayland-dev \
             libxkbcommon-dev \
-            gcc-mingw-w64-x86-64
+            gcc-mingw-w64-x86-64 \
+            g++-mingw-w64-x86-64
+          sudo update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-posix
+          sudo update-alternatives --set x86_64-w64-mingw32-g++ /usr/bin/x86_64-w64-mingw32-g++-posix
 
-      - name: Build Linux and Windows
+      - name: Build Linux
         run: |
           make linux
-          make windows
           cp dist/linux/dropman dropman-linux-amd64
-          cp dist/windows/dropman.exe dropman-windows-amd64.exe
           chmod +x dropman-linux-amd64
+
+      - name: Build Windows
+        env:
+          MINGW_CC: x86_64-w64-mingw32-gcc
+          MINGW_CXX: x86_64-w64-mingw32-g++
+          CC: x86_64-w64-mingw32-gcc
+          CXX: x86_64-w64-mingw32-g++
+        run: |
+          command -v "$CC"
+          "$CC" -dumpmachine
+          make windows
+          cp dist/windows/dropman.exe dropman-windows-amd64.exe
 
       - name: Upload release assets
         env:

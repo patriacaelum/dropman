@@ -13,6 +13,7 @@ GUI_LDFLAGS := -H windowsgui
 APP_ID      := com.dropman.app
 
 MINGW_CC ?= $(shell command -v x86_64-w64-mingw32-gcc 2>/dev/null || command -v x86_64-w64-mingw64-gcc 2>/dev/null || command -v x86_64-w64-mingw32-gcc-posix 2>/dev/null || command -v x86_64-w64-mingw32-gcc-win32 2>/dev/null)
+MINGW_CXX ?= $(shell command -v x86_64-w64-mingw32-g++ 2>/dev/null || command -v x86_64-w64-mingw64-g++ 2>/dev/null || command -v x86_64-w64-mingw32-g++-posix 2>/dev/null || command -v x86_64-w64-mingw32-g++-win32 2>/dev/null)
 DARWIN_AMD64_CC ?= $(shell command -v o64-clang 2>/dev/null)
 DARWIN_ARM64_CC ?= $(shell command -v oa64-clang 2>/dev/null)
 
@@ -36,20 +37,36 @@ linux:
 		exit 1; \
 	fi
 	@mkdir -p $(DIST)/linux
-	CGO_ENABLED=1 GOOS=linux GOARCH=$(ARCH) $(GO) build $(GOFLAGS) -ldflags "$(GUI_LDFLAGS)" -o $(DIST)/linux/$(APP) .
+	CGO_ENABLED=1 GOOS=linux GOARCH=$(ARCH) CC=gcc $(GO) build $(GOFLAGS) -ldflags "$(GUI_LDFLAGS)" -o $(DIST)/linux/$(APP) .
 	@echo "built $(DIST)/linux/$(APP)"
 
 windows:
 	@command -v $(GO) >/dev/null || { echo "go not found"; exit 1; }
-	@if [ -z "$(MINGW_CC)" ]; then \
+	@mkdir -p $(DIST)/windows
+	@set -e; \
+	mingw_cc='$(MINGW_CC)'; \
+	if [ -z "$$mingw_cc" ]; then \
+		mingw_cc=$$(command -v x86_64-w64-mingw32-gcc || command -v x86_64-w64-mingw64-gcc || command -v x86_64-w64-mingw32-gcc-posix || command -v x86_64-w64-mingw32-gcc-win32 || true); \
+	fi; \
+	if [ -z "$$mingw_cc" ]; then \
 		echo "Windows cross compiler not found."; \
 		echo "In Ubuntu WSL: sudo apt install gcc-mingw-w64-x86-64"; \
 		exit 1; \
-	fi
-	@mkdir -p $(DIST)/windows
-	CGO_ENABLED=1 GOOS=windows GOARCH=amd64 CC=$(MINGW_CC) CGO_LDFLAGS="-static-libgcc" \
-		$(GO) build $(GOFLAGS) -ldflags "$(GUI_LDFLAGS)" -o $(DIST)/windows/$(APP).exe .
-	@echo "built $(DIST)/windows/$(APP).exe"
+	fi; \
+	machine=$$("$$mingw_cc" -dumpmachine); \
+	case "$$machine" in \
+		*mingw32*) ;; \
+		*) echo "Windows CC must be MinGW, got $$mingw_cc ($$machine)"; exit 1 ;; \
+	esac; \
+	mingw_cxx='$(MINGW_CXX)'; \
+	if [ -z "$$mingw_cxx" ]; then \
+		mingw_cxx=$$(command -v x86_64-w64-mingw32-g++ || command -v x86_64-w64-mingw64-g++ || true); \
+	fi; \
+	if [ -z "$$mingw_cxx" ]; then mingw_cxx="$$mingw_cc"; fi; \
+	echo "building windows with $$mingw_cc"; \
+	CGO_ENABLED=1 GOOS=windows GOARCH=amd64 CC="$$mingw_cc" CXX="$$mingw_cxx" CGO_LDFLAGS="-static-libgcc" \
+		$(GO) build $(GOFLAGS) -ldflags "$(GUI_LDFLAGS)" -o $(DIST)/windows/$(APP).exe .; \
+	echo "built $(DIST)/windows/$(APP).exe"
 
 macos:
 	@command -v $(GO) >/dev/null || { echo "go not found"; exit 1; }
