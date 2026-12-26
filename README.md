@@ -93,7 +93,7 @@ go build -ldflags "-H windowsgui" -o dropman.exe
 #### WSL
 
 ```bash
-sudo apt install gcc pkg-config libgl1-mesa-dev xorg-dev libxxf86vm-dev gcc-mingw-w64-x86-64
+sudo apt install gcc pkg-config libgl1-mesa-dev xorg-dev libxxf86vm-dev libwayland-dev libxkbcommon-dev gcc-mingw-w64-x86-64
 make linux
 ```
 
@@ -108,7 +108,7 @@ Install Go and Xcode Command Line Tools, then `go build`. `make macos` also need
 
 ### Linux
 
-Install Go, `gcc`, and the Fyne OS packages for your distro (`libgl1-mesa-dev`, `xorg-dev` on Debian/Ubuntu).
+Install Go, `gcc`, and the Fyne OS packages for your distro (`libgl1-mesa-dev`, `xorg-dev`, `libwayland-dev`, `libxkbcommon-dev` on Debian/Ubuntu).
 
 ```bash
 make linux

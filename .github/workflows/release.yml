@@ -30,6 +30,8 @@ jobs:
             libgl1-mesa-dev \
             xorg-dev \
             libxxf86vm-dev \
+            libwayland-dev \
+            libxkbcommon-dev \
             gcc-mingw-w64-x86-64
 
       - name: Build Linux and Windows

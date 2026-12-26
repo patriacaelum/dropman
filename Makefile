@@ -29,10 +29,10 @@ help:
 
 linux:
 	@command -v $(GO) >/dev/null || { echo "go not found"; exit 1; }
-	@command -v gcc >/dev/null || { echo "gcc not found. In Ubuntu: sudo apt install gcc libgl1-mesa-dev xorg-dev"; exit 1; }
-	@if ! echo 'int main(){return 0;}' | gcc -x c - -lXxf86vm -lX11 -lXrandr -lXi -lXcursor -lXinerama -lGL -o /tmp/dropman-linkcheck >/dev/null 2>&1; then \
+	@command -v gcc >/dev/null || { echo "gcc not found. In Ubuntu: sudo apt install gcc libgl1-mesa-dev xorg-dev libwayland-dev libxkbcommon-dev"; exit 1; }
+	@if ! echo 'int main(){return 0;}' | gcc -x c - -lXxf86vm -lX11 -lXrandr -lXi -lXcursor -lXinerama -lGL -lwayland-client -lxkbcommon -o /tmp/dropman-linkcheck >/dev/null 2>&1; then \
 		echo "Linux Fyne link libraries missing."; \
-		echo "In Ubuntu: sudo apt install gcc pkg-config libgl1-mesa-dev xorg-dev libxcursor-dev libxrandr-dev libxinerama-dev libxi-dev libxxf86vm-dev"; \
+		echo "In Ubuntu: sudo apt install gcc pkg-config libgl1-mesa-dev xorg-dev libxcursor-dev libxrandr-dev libxinerama-dev libxi-dev libxxf86vm-dev libwayland-dev libxkbcommon-dev"; \
 		exit 1; \
 	fi
 	@mkdir -p $(DIST)/linux
