@@ -40,7 +40,7 @@ var settingsTooltips = map[string]string{
 		"image:read, snapshot:read, actions:read, vpc:read. " +
 		"Add ssh_key:read if SSH fingerprint is set. Full Access also works.",
 	settingRegion: "Required for Create. DigitalOcean datacenter slug, such as tor1. " +
-		"Options load automatically from the API token and size slug. " +
+		"Options load from the GPU catalog for the size slug, not from live capacity. " +
 		"RTX 4000 Ada is currently offered in tor1.",
 	settingDropletName: "Required. Name of the GPU Droplet. Default fiction-writer if left empty on save. " +
 		"When Volume ID is empty, this name is also used to find or create the volume.",

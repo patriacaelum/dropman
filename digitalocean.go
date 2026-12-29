@@ -51,6 +51,12 @@ type Size struct {
 	Regions     []string `json:"regions"`
 	Available   bool     `json:"available"`
 	Description string   `json:"description"`
+	GPUInfo     GPUInfo  `json:"gpu_info"`
+}
+
+type GPUInfo struct {
+	Model string `json:"model"`
+	Count int    `json:"count"`
 }
 
 type Volume struct {

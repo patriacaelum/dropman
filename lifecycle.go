@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"strings"
 	"sync"
@@ -545,17 +544,6 @@ func (m *Manager) checkIdle(ctx context.Context) {
 func (m *Manager) fail(msg string) {
 	m.logf("%s", msg)
 	m.setStatus(msg)
-}
-
-func RegionsForSize(sizes []Size, slug string) ([]string, Size, error) {
-	size, ok := FindSize(sizes, slug)
-	if !ok {
-		return nil, Size{}, fmt.Errorf("size %q not found", slug)
-	}
-	if len(size.Regions) == 0 {
-		return nil, size, errors.New("size has no available regions")
-	}
-	return size.Regions, size, nil
 }
 
 func PreferRegion(regions []string, current string) string {

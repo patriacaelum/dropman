@@ -346,7 +346,7 @@ func (u *uiApp) onCreate() {
 				fyne.Do(func() { dialog.ShowError(err, u.win) })
 				return
 			}
-			regions, size, err := RegionsForSize(sizes, u.cfg.Size)
+			regions, size, err := catalogRegionsForSlug(u.ctx, sizes, u.cfg.Size)
 			if err != nil {
 				fyne.Do(func() { dialog.ShowError(err, u.win) })
 				return
@@ -442,7 +442,7 @@ func (u *uiApp) onSettings() {
 				fyne.Do(func() { dialog.ShowError(err, u.win) })
 				return
 			}
-			regions, _, err := RegionsForSize(sizes, sizeSlug)
+			regions, _, err := catalogRegionsForSlug(u.ctx, sizes, sizeSlug)
 			fyne.Do(func() {
 				if err != nil {
 					dialog.ShowError(err, u.win)

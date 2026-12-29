@@ -66,7 +66,7 @@ Regions load automatically when Settings opens with a saved token, and again aft
 | Volume Size  | `100` GB             |                                                                      |
 | Idle Timeout | `60` minutes         |                                                                      |
 
-Region is chosen from `GET /v2/sizes` for the configured size. Settings loads those regions automatically. RTX 4000 Ada is currently offered in `tor1`.
+Region is chosen from the DigitalOcean GPU catalog for the configured size, not from live `/v2/sizes` capacity. Settings loads those regions automatically. RTX 4000 Ada is currently offered in `tor1`. Create can still fail if that region has no free GPU at that moment.
 
 ### Create and Destroy
 
