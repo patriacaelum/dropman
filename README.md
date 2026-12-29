@@ -17,6 +17,32 @@ The file is written with owner-only permissions where the OS supports that. It s
 
 If a token or password is already stored, Settings shows those fields as dots. Edit the field to replace the stored value.
 
+Stories live beside that file in `stories/<id>.json`. Those files keep the story name, optional bubble icon, system prompt, character links, character folder, model, temperature, last draft path, and last expansion preview. Vault Markdown stays in the vault.
+
+The window opens maximized. The left sidebar has a settings bubble, one bubble per story, and `+` to create a story. Startup restores the last selection. If none is stored, the settings bubble is selected.
+
+### Stories
+
+Click `+` and enter a name. An optional icon is shown on the bubble. If the icon is empty, the bubble uses the first two letters of the story name.
+
+Click a story bubble to open its workspace: system prompt, character links, draft, Expand, and a preview. Story settings hold the model dropdown and temperature. Temperature defaults to `0.8`.
+
+Linked character files are sent with the draft. If a character folder is set, every `.md` file under that folder is included too. Duplicate paths are sent once.
+
+Right-click a story bubble to rename or delete it. Delete removes the story JSON only. Vault notes are kept.
+
+Edits autosave to the story JSON. Switching stories also saves.
+
+### Expand
+
+Expand talks to Open WebUI over the Droplet HTTPS address using the Settings admin email and password. Ollama stays private on the Droplet.
+
+The Droplet must be HTTPS-ready. Choose a model from the dropdown, which lists models already on Open WebUI. **Refresh** reloads that list. If the selected model is missing, Expand fails and does not pull a model.
+
+Expand requires a draft Markdown file. Tokens stream into the preview. The result is written beside the draft as `draftname-expanded-YYYYMMDD-HHMMSS.md`. The draft file is never overwritten.
+
+If a linked character file is missing, Expand asks whether to remove the link. Cancel leaves the story unchanged.
+
 ### DigitalOcean Token
 
 1. Open [DigitalOcean API tokens](https://cloud.digitalocean.com/account/api/tokens).
@@ -37,6 +63,8 @@ If a token or password is already stored, Settings shows those fields as dots. E
 Region is chosen from `GET /v2/sizes` for the configured size. RTX 4000 Ada is currently offered in `tor1`.
 
 ### Create and Destroy
+
+Droplet controls live on the settings bubble: status, IP, cost, Create, Destroy, Refresh, Open WebUI, the log, and Settings.
 
 **Create** confirms size, region, and hourly price. The app finds or creates a volume named from the Droplet name, attaches it, and sends cloud-init.
 
@@ -73,7 +101,7 @@ Closing the app does not auto-destroy. A forgotten droplet keeps billing until y
 
 ### Cost
 
-The main window shows the size hourly rate and session cost from droplet `created_at`. Volume storage is extra and continues after destroy.
+The settings panel shows the size hourly rate and session cost from droplet `created_at`. Volume storage is extra and continues after destroy.
 
 
 ## Build

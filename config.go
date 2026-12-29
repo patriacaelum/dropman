@@ -38,6 +38,7 @@ type Config struct {
 	AdminPassword    string `json:"admin_password"`
 	IdleMinutes      int    `json:"idle_minutes"`
 	UserDataTemplate string `json:"user_data_template"`
+	LastSelection    string `json:"last_selection"`
 }
 
 func DefaultConfig() Config {
@@ -70,6 +71,9 @@ func (c Config) withDefaults() Config {
 	}
 	if strings.TrimSpace(c.UserDataTemplate) == "" {
 		c.UserDataTemplate = d.UserDataTemplate
+	}
+	if strings.TrimSpace(c.LastSelection) == "" {
+		c.LastSelection = selectionSettings
 	}
 	return c
 }

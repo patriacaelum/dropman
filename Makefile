@@ -64,8 +64,9 @@ windows:
 	fi; \
 	if [ -z "$$mingw_cxx" ]; then mingw_cxx="$$mingw_cc"; fi; \
 	echo "building windows with $$mingw_cc"; \
+	echo "first Windows CGO compile of go-gl can take several minutes"; \
 	CGO_ENABLED=1 GOOS=windows GOARCH=amd64 CC="$$mingw_cc" CXX="$$mingw_cxx" CGO_LDFLAGS="-static-libgcc" \
-		$(GO) build $(GOFLAGS) -ldflags "$(GUI_LDFLAGS)" -o $(DIST)/windows/$(APP).exe .; \
+		$(GO) build -v $(GOFLAGS) -ldflags "$(GUI_LDFLAGS)" -o $(DIST)/windows/$(APP).exe .; \
 	echo "built $(DIST)/windows/$(APP).exe"
 
 macos:
