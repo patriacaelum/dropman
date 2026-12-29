@@ -1,7 +1,7 @@
-Website = ""
+Website = "https://github.com/patriacaelum/dropman"
 
 [Details]
-  Icon = ""
+  Icon = "icon.png"
   Name = "dropman"
   ID = "com.dropman.app"
   Version = "0.1.0"
