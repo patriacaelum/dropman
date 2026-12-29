@@ -1,7 +1,10 @@
 package main
 
 import (
+	"image/color"
+
 	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/driver/desktop"
 	"fyne.io/fyne/v2/theme"
@@ -27,14 +30,49 @@ func (t *infoTip) MouseIn(*desktop.MouseEvent) {
 	if t.win == nil || t.text == "" {
 		return
 	}
-	label := widget.NewLabel(t.text)
-	label.Wrapping = fyne.TextWrapWord
-	holder := container.NewGridWrap(fyne.NewSize(tooltipWrapWidth, 1), label)
-	holder.Resize(fyne.NewSize(tooltipWrapWidth, label.MinSize().Height))
-	t.pop = widget.NewPopUp(holder, t.win.Canvas())
+	t.pop = widget.NewPopUp(newTooltipContent(t.text), t.win.Canvas())
 	pos := fyne.CurrentApp().Driver().AbsolutePositionForObject(t)
 	t.pop.ShowAtPosition(pos.Add(fyne.NewPos(18, 18)))
 	t.pop.Resize(t.pop.MinSize())
+}
+
+func newTooltipContent(text string) fyne.CanvasObject {
+	label := widget.NewLabel(text)
+	label.Wrapping = fyne.TextWrapWord
+	size := tooltipLabelSize(label)
+	label.Resize(size)
+	body := container.NewGridWrap(size, label)
+	bg := canvas.NewRectangle(opaqueColor(theme.Color(theme.ColorNameOverlayBackground)))
+	bg.StrokeColor = opaqueColor(theme.Color(theme.ColorNameSeparator))
+	bg.StrokeWidth = 1
+	bg.CornerRadius = 6
+	bg.SetMinSize(size)
+	return container.NewStack(bg, container.NewPadded(body))
+}
+
+// tooltipLabelSize returns the laid-out size of a wrapping label.
+// Fyne wrapping labels report a tiny MinSize width, so the wrap width
+// must be applied before the wrapped height is known.
+func tooltipLabelSize(label *widget.Label) fyne.Size {
+	plain := widget.NewLabel(label.Text)
+	nat := plain.MinSize()
+	width := nat.Width
+	height := nat.Height
+	if width > tooltipWrapWidth {
+		width = tooltipWrapWidth
+	}
+	if width < 1 {
+		width = tooltipWrapWidth
+	}
+	if height < 1 {
+		height = 1
+	}
+	label.Resize(fyne.NewSize(width, height))
+	label.Refresh()
+	if wrapped := label.MinSize(); wrapped.Height > height {
+		height = wrapped.Height
+	}
+	return fyne.NewSize(width, height)
 }
 
 func (t *infoTip) MouseMoved(*desktop.MouseEvent) {}
@@ -104,6 +142,11 @@ func (e *focusEntry) FocusLost() {
 	if e.onFocusLost != nil {
 		e.onFocusLost()
 	}
+}
+
+func opaqueColor(c color.Color) color.NRGBA {
+	r, g, b, _ := c.RGBA()
+	return color.NRGBA{R: uint8(r >> 8), G: uint8(g >> 8), B: uint8(b >> 8), A: 255}
 }
 
 func settingsLabel(text, tip string, win fyne.Window) fyne.CanvasObject {
