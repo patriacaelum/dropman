@@ -46,8 +46,14 @@ If a linked character file is missing, Expand asks whether to remove the link. C
 ### DigitalOcean Token
 
 1. Open [DigitalOcean API tokens](https://cloud.digitalocean.com/account/api/tokens).
-2. Generate a personal access token with write scope. `dropman` requires droplet, volume, and size access. A full-access personal token is enough for personal use.
-3. Paste it into Settings. The token usually starts with `dop_v1_`.
+2. Generate a personal access token. Full Access works. For custom scopes, grant:
+   - `droplet:create`, `droplet:read`, `droplet:delete`
+   - `block_storage:create`, `block_storage:read`
+   - `sizes:read`, `regions:read`, `image:read`, `snapshot:read`, `actions:read`, `vpc:read`
+   - `ssh_key:read` if Settings has an SSH fingerprint
+3. Paste it into Settings. The token usually starts with `dop_v1_`. Hover the info icon beside a Settings field for required/optional notes, defaults, and what dropman fills in automatically.
+
+Regions load automatically when Settings opens with a saved token, and again after the API token or size slug is edited and focus leaves the field.
 
 
 ### Defaults
@@ -60,7 +66,7 @@ If a linked character file is missing, Expand asks whether to remove the link. C
 | Volume Size  | `100` GB             |                                                                      |
 | Idle Timeout | `60` minutes         |                                                                      |
 
-Region is chosen from `GET /v2/sizes` for the configured size. RTX 4000 Ada is currently offered in `tor1`.
+Region is chosen from `GET /v2/sizes` for the configured size. Settings loads those regions automatically. RTX 4000 Ada is currently offered in `tor1`.
 
 ### Create and Destroy
 

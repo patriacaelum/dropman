@@ -12,6 +12,7 @@ import (
 	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/dialog"
+	"fyne.io/fyne/v2/layout"
 	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 )
@@ -409,19 +410,74 @@ func (u *uiApp) onOpenWeb() {
 }
 
 func (u *uiApp) onSettings() {
-	token := widget.NewPasswordEntry()
-	if u.cfg.APIToken != "" {
-		token.SetText(u.cfg.APIToken)
-	}
+	var token *focusEntry
+	var size *focusEntry
 	region := widget.NewSelect([]string{}, nil)
 	if u.cfg.Region != "" {
 		region.Options = []string{u.cfg.Region}
 		region.SetSelected(u.cfg.Region)
 	}
+
+	lastToken := strings.TrimSpace(u.cfg.APIToken)
+	lastSize := strings.TrimSpace(u.cfg.Size)
+	loadRegions := func() {
+		tok := ""
+		sizeSlug := lastSize
+		if token != nil {
+			tok = strings.TrimSpace(token.Text)
+		}
+		if size != nil {
+			sizeSlug = strings.TrimSpace(size.Text)
+		}
+		if tok == "" {
+			tok = u.cfg.APIToken
+		}
+		if tok == "" {
+			dialog.ShowError(fmt.Errorf("API token is required to load regions"), u.win)
+			return
+		}
+		go func() {
+			sizes, err := NewClient(tok).ListSizes(u.ctx)
+			if err != nil {
+				fyne.Do(func() { dialog.ShowError(err, u.win) })
+				return
+			}
+			regions, _, err := RegionsForSize(sizes, sizeSlug)
+			fyne.Do(func() {
+				if err != nil {
+					dialog.ShowError(err, u.win)
+					return
+				}
+				region.Options = regions
+				region.SetSelected(PreferRegion(regions, u.cfg.Region))
+				region.Refresh()
+			})
+		}()
+	}
+
+	token = newFocusPasswordEntry(func() {
+		cur := strings.TrimSpace(token.Text)
+		if cur == lastToken {
+			return
+		}
+		lastToken = cur
+		loadRegions()
+	})
+	if u.cfg.APIToken != "" {
+		token.SetText(u.cfg.APIToken)
+	}
+	size = newFocusEntry(func() {
+		cur := strings.TrimSpace(size.Text)
+		if cur == lastSize {
+			return
+		}
+		lastSize = cur
+		loadRegions()
+	})
+	size.SetText(u.cfg.Size)
+
 	name := widget.NewEntry()
 	name.SetText(u.cfg.DropletName)
-	size := widget.NewEntry()
-	size.SetText(u.cfg.Size)
 	image := widget.NewEntry()
 	image.SetText(u.cfg.Image)
 	ssh := widget.NewEntry()
@@ -441,51 +497,24 @@ func (u *uiApp) onSettings() {
 	userData := widget.NewMultiLineEntry()
 	userData.SetText(u.cfg.UserDataTemplate)
 	userData.Wrapping = fyne.TextWrapOff
+	userData.SetMinRowsVisible(6)
 
-	form := widget.NewForm(
-		widget.NewFormItem("API token", token),
-		widget.NewFormItem("Region", region),
-		widget.NewFormItem("Droplet name", name),
-		widget.NewFormItem("Size slug", size),
-		widget.NewFormItem("Image / snapshot ID", image),
-		widget.NewFormItem("SSH fingerprint", ssh),
-		widget.NewFormItem("Volume ID", volID),
-		widget.NewFormItem("Volume size GB", volSize),
-		widget.NewFormItem("Admin email", email),
-		widget.NewFormItem("Admin password", pass),
-		widget.NewFormItem("Idle minutes", idle),
-		widget.NewFormItem("Cloud-init", userData),
+	form := container.New(layout.NewFormLayout(),
+		settingsLabel("API token", SettingsTooltip(settingAPIToken), u.win), token,
+		settingsLabel("Region", SettingsTooltip(settingRegion), u.win), region,
+		settingsLabel("Droplet name", SettingsTooltip(settingDropletName), u.win), name,
+		settingsLabel("Size slug", SettingsTooltip(settingSize), u.win), size,
+		settingsLabel("Image / snapshot ID", SettingsTooltip(settingImage), u.win), image,
+		settingsLabel("SSH fingerprint", SettingsTooltip(settingSSH), u.win), ssh,
+		settingsLabel("Volume ID", SettingsTooltip(settingVolumeID), u.win), volID,
+		settingsLabel("Volume size GB", SettingsTooltip(settingVolumeSize), u.win), volSize,
+		settingsLabel("Admin email", SettingsTooltip(settingAdminEmail), u.win), email,
+		settingsLabel("Admin password", SettingsTooltip(settingAdminPassword), u.win), pass,
+		settingsLabel("Idle minutes", SettingsTooltip(settingIdleMinutes), u.win), idle,
+		settingsLabel("Cloud-init", SettingsTooltip(settingCloudInit), u.win), userData,
 	)
 
-	loadRegions := widget.NewButton("Load regions for size", func() {
-		tok := strings.TrimSpace(token.Text)
-		if tok == "" {
-			tok = u.cfg.APIToken
-		}
-		if tok == "" {
-			dialog.ShowError(fmt.Errorf("API token is required to load regions"), u.win)
-			return
-		}
-		go func() {
-			sizes, err := NewClient(tok).ListSizes(u.ctx)
-			if err != nil {
-				fyne.Do(func() { dialog.ShowError(err, u.win) })
-				return
-			}
-			regions, _, err := RegionsForSize(sizes, strings.TrimSpace(size.Text))
-			fyne.Do(func() {
-				if err != nil {
-					dialog.ShowError(err, u.win)
-					return
-				}
-				region.Options = regions
-				region.SetSelected(PreferRegion(regions, u.cfg.Region))
-				region.Refresh()
-			})
-		}()
-	})
-
-	content := container.NewBorder(loadRegions, nil, nil, nil, container.NewVScroll(form))
+	content := container.NewVScroll(form)
 	d := dialog.NewCustomConfirm("Settings", "Save", "Cancel", content, func(save bool) {
 		if !save {
 			return
@@ -521,11 +550,11 @@ func (u *uiApp) onSettings() {
 		go u.mgr.Refresh(u.ctx)
 		u.refreshModelsIfReady()
 	}, u.win)
-	d.Resize(fyne.NewSize(620, 560))
+	d.Resize(fyne.NewSize(680, 560))
 	d.Show()
 
-	if strings.TrimSpace(u.cfg.APIToken) != "" {
-		loadRegions.OnTapped()
+	if strings.TrimSpace(u.cfg.APIToken) != "" || strings.TrimSpace(token.Text) != "" {
+		loadRegions()
 	}
 }
 
